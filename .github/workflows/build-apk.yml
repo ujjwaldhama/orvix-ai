@@ -21,6 +21,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Check Android Manifest
+        run: |
+          echo "Checking manifest file..."
+          ls -la app/src/main/
+          echo "Manifest content:"
+          cat -n app/src/main/AndroidManifest.xml
+          echo "Checking XML syntax..."
+          python3 -c "import xml.etree.ElementTree as ET; ET.parse('app/src/main/AndroidManifest.xml'); print('XML IS VALID')"
+
       - name: Setup Gradle
         run: |
           wget https://services.gradle.org/distributions/gradle-8.11.1-bin.zip
@@ -28,14 +37,16 @@ jobs:
 
       - name: Build ORVIX APK
         run: |
-          gradle-8.11.1/bin/gradle assembleDebug
+          gradle-8.11.1/bin/gradle assembleDebug --stacktrace
 
-      - name: Rename APK
+      - name: Prepare APK
+        if: success()
         run: |
           mkdir -p output
           cp app/build/outputs/apk/debug/app-debug.apk output/ORVIX-AI.apk
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: ORVIX-AI
